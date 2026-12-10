@@ -3,10 +3,9 @@ import QtQuick.Shapes
 import qs.Commons
 import "MusicModel.js" as MusicModel
 
-// Two of the bar icon's waves wrapped into rings that ripple against each
-// other. The live output level sets how far they ripple; while music plays the
-// front ring travels one way and the softer back ring the other. Paused, both
-// settle into one still, dim circle, the way the bar icon settles into a line.
+// Two waves wrapped into rings that ripple against each other. The live output
+// level sets how far they ripple. While playing, they move in opposite
+// directions. Paused, they settle into one still, dim circle.
 Item {
   id: root
 

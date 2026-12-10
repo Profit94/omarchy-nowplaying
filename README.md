@@ -1,16 +1,20 @@
 # Now Playing for Omarchy
 
 <p align="center">
-  <img src="preview.png" alt="The Now Playing panel open under the Omarchy bar" width="458">
+  <img src="preview.png" alt="Now Playing panel showing After the Rain by Violet Atlas, with cover art, a timeline, and playback controls" width="480">
 </p>
 
-A minimal, music-only control for the Omarchy bar. A small sound wave moves while music plays and settles into a flat line when paused. It is drawn on whole pixels, so it stays as sharp as the icons beside it. The icon appears only while a music player has a track loaded.
+A minimal, music-only control for the Omarchy bar. While music plays, a dot travels along a line and sends out a small ripple at each end. With animations off, the dot rests at the center. The paused indicator remains a dim, flat line. The icon aligns to the display’s device-pixel grid and appears only while a music player has a track loaded.
 
-Click it for artwork with a soft glow in the cover's own colours, track details, two ring-shaped sound waves that ripple with the music, a progress bar, and previous, play and next controls. It uses your Omarchy theme and system font.
+Click it to see track details, audio-reactive wave rings, a seekable timeline, and playback controls. The panel uses your Omarchy theme and system font. It shows a glowing cover when artwork is available and a wave placeholder when it isn't.
 
-| Playing | Paused |
-|---|---|
-| ![The sound wave moving while music plays](docs/bar-playing.png) | ![The wave as a flat, dim line while paused](docs/bar-paused.png) |
+## Preview
+
+<p align="center">
+  <img src="docs/end-ripple.gif" alt="The bar indicator sends out a ripple at each end while the panel's wave rings animate. A wave placeholder replaces missing cover art." width="480">
+</p>
+
+[Still preview without album art](docs/panel-without-art.png) · [Playing indicator](docs/bar-playing.png) · [Paused indicator](docs/bar-paused.png)
 
 ## Install
 
@@ -35,13 +39,13 @@ This removes the plugin and its bar placement. Your other Omarchy settings are l
 omarchy plugin update softwave.nowplaying
 ```
 
-If the bar icon doesn't change after updating, run `omarchy restart shell`. The current version is [v1.1.1](https://github.com/Profit94/omarchy-nowplaying/releases/tag/v1.1.1).
+If the bar icon doesn't change after updating, run `omarchy restart shell`. The current version is [v1.1.3 — End Ripple](https://github.com/Profit94/omarchy-nowplaying/releases/tag/v1.1.3).
 
 ## Controls
 
 | Input | Action |
 |---|---|
-| Left-click | Open the panel |
+| Left-click | Open or close the panel |
 | Right-click | Play or pause |
 | Middle-click | Next track |
 | `←` / `→` in the panel | Previous or next track |
@@ -66,16 +70,20 @@ Set these with `omarchy bar set softwave.nowplaying <key> <value>`.
 
 ## Privacy and performance
 
-- It reads player information over MPRIS. While the panel is open, `curl` downloads the cover from the address the player supplies, which is usually the music service. Covers are kept temporarily in `$XDG_RUNTIME_DIR/omarchy-nowplaying`.
-- The wave rings read your audio output's level, only while the panel is open and music is playing. No audio is recorded or sent anywhere.
-- The moving icon typically uses about 3–4% of one CPU core while playing, with occasional spikes up to about 15%. It stops when paused and when animations are off with `omarchy toggle animations`.
+- The plugin reads player information over MPRIS. It starts remote cover downloads with `curl` only while the panel is open, using the URL supplied by the player. Downloaded covers are kept temporarily in `$XDG_RUNTIME_DIR/omarchy-nowplaying`.
+- The wave rings read your audio output's level only while the panel is open, music is playing, and Omarchy animations are enabled. No audio is recorded or sent anywhere.
+- The bar icon's ripple follows a preset rhythm. It moves only while the icon is visible, music is playing, and Omarchy animations are enabled.
 
 ## Known issues
 
-- The CPU spikes aren't fully explained. They appear across the shell's main, render and Wayland threads, and moving the pointer along the bar raises the shell's CPU use even with no music playing, so the shell's own activity is at least part of it.
 - On one tested setup, Spotify's GPU helper crashed under XWayland. Adding `--ozone-platform=wayland` to `~/.config/spotify-flags.conf` stopped it there.
 
 ## Changelog
+
+### [v1.1.3 — End Ripple](https://github.com/Profit94/omarchy-nowplaying/releases/tag/v1.1.3)
+
+- The playing indicator is now a pixel-aligned track with a moving dot and a ripple at each end. With animations disabled, the dot stays centered. The paused line and panel wave rings are unchanged.
+- Refreshed the screenshots and added a loop showing the bar and the panel without artwork.
 
 ### [v1.1.2](https://github.com/Profit94/omarchy-nowplaying/releases/tag/v1.1.2)
 

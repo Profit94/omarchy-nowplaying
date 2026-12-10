@@ -1,8 +1,11 @@
 // Run with: node tests/model.test.js
 const fs = require("fs"), path = require("path"), vm = require("vm"), assert = require("assert")
-const m = {}
-vm.createContext(m)
-vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "MusicModel.js"), "utf8"), m)
+const load = (file) => {
+  const context = vm.createContext({})
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), context)
+  return context
+}
+const m = load("MusicModel.js"), ripple = load("EndRipple.js")
 
 const p = (o) => Object.assign({ trackTitle: "Song", trackArtist: "", trackAlbum: "", metadata: {} }, o)
 const url = (u) => ({ metadata: { "xesam:url": u } })
@@ -93,10 +96,26 @@ for (let phase = 0; phase < 6.3; phase += 0.3) {
   assert.ok(Math.max(...rs) <= 22.01 && Math.min(...rs) >= 13.99, "ring stays within its swing at phase " + phase)
 }
 assert.ok(m.ringPath(24, 24, 18, 3, 0, 6).trim().endsWith("Z"), "ring is closed")
+assert.strictEqual(m.WAVE_PERIOD_MS, 3200, "popup ring animation retains its duration")
 assert.notStrictEqual(m.ringPath(24, 24, 18, 3, 0, 6), m.ringPath(24, 24, 18, 3, 1, 6), "phase moves the ring")
 assert.strictEqual(m.ringPath(24, 24, 18, 3, 0, 6), m.ringPath(24, 24, 18, 3, 2 * Math.PI * 2, 6).replace(/-0\.00/g, "0.00"), "ring loops without a jump")
-assert.ok(m.advancePhase(6.2, 100) < 2 * Math.PI, "phase wraps")
-assert.strictEqual(m.advancePhase(1, 60000), m.advancePhase(1, 250), "a long gap does not jump")
+for (let size = 1; size <= 64; size++) {
+  const grid = ripple.grid(size)
+  const right = grid.start + grid.travel
+  if (size >= 12) {
+    assert.ok(grid.travel > 0 && grid.ring > grid.dot, "bar sizes retain travel and an echo")
+    assert.ok(grid.track >= size * 0.75, "the line fills the icon's horizontal space")
+  }
+  for (const [center, diameter] of [
+    [grid.center, grid.stroke], [grid.center, grid.dot], [grid.center, grid.ring],
+    [grid.start, grid.ring], [right, grid.ring],
+    [grid.start + Math.round(grid.travel / 2), grid.dot]
+  ]) {
+    const start = center - diameter / 2
+    assert.ok(Number.isInteger(start) && start >= 0 && start + diameter <= size,
+      `line, dot and ripple remain aligned and unclipped at ${size}px`)
+  }
+}
 assert.strictEqual(m.isRemoteArt("https://i.scdn.co/a"), true, "https art is remote")
 assert.strictEqual(m.isRemoteArt("file:///a.png"), false, "file art is local")
 assert.notStrictEqual(m.artFileName("https://a/1"), m.artFileName("https://a/2"), "different covers, different files")

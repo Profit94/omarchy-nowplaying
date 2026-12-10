@@ -188,15 +188,6 @@ function barLevel(peak, ceiling) {
   return Math.pow(clampFraction(peak / (ceiling || 1)), 3)
 }
 
-// One trip along the wave takes this long.
-var WAVE_PERIOD_MS = 3200
-
-function advancePhase(phase, elapsedMs) {
-  // A long gap, such as waking from sleep, carries on instead of jumping.
-  var step = Math.min(Math.max(0, elapsedMs), 250) / WAVE_PERIOD_MS
-  return (phase + step * 2 * Math.PI) % (2 * Math.PI)
-}
-
 // The wave on the screen's device-pixel grid, so it is as sharp as the font
 // glyphs beside it. `devicePixels` is the icon box in device pixels. The stroke
 // is a whole number of pixels (2 at the bar's usual size) and the centre line
@@ -209,8 +200,11 @@ function waveGrid(devicePixels) {
   return { size: size, stroke: stroke, middle: middle, reach: reach, inset: stroke / 2 }
 }
 
-// The wave wrapped into a closed ring as an SVG path, with the same two
-// ripples as the bar icon. `peaks` must be a whole number so the ends meet,
+// One trip along the popup's wave ring.
+var WAVE_PERIOD_MS = 3200
+
+// Two sine ripples wrapped into a closed ring as an SVG path.
+// `peaks` must be a whole number so the ends meet,
 // and `reach` is how far a ripple swings from `radius`.
 function ringPath(centerX, centerY, radius, reach, phase, peaks) {
   var points = 112
@@ -235,7 +229,7 @@ function pixelSnap(position, pixelRatio) {
   return (Math.round(device) - device) / ratio
 }
 
-// How much of the box's half-height the bar wave swings through. At the bar's
+// How much of the box's half-height the placeholder wave swings through. At the bar's
 // usual 15 device pixels that is 4 of the 6 available: any taller and the
 // slopes get so steep that the two sides of a peak run together into a blob.
 var WAVE_SWING = 2 / 3

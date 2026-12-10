@@ -297,25 +297,23 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     visible: root.iconShown
-    iconComponent: Component {
-      Item {
-        width: Style.bar.iconCanvas
-        height: Style.bar.iconCanvas
-        opacity: root.iconOpacity
+    hasVisualContent: true
 
-        // Drawn at the bar's visible icon size, so the bar shows it at a
-        // scale of one and its pixel grid survives.
-        NowPlayingIcon {
-          anchors.centerIn: parent
-          iconSize: Style.bar.iconSize
-          moving: root.isPlaying && root.iconShown && !Style.reduceMotion
-          raised: root.isPlaying
-          color: root.isPlaying ? root.barForeground : Qt.darker(root.barForeground, 1.55)
+    // Draw directly in the button's slot. The custom icon loader normalizes
+    // its source bounds back to iconSize, which shrinks this horizontal mark.
+    NowPlayingIcon {
+      anchors.centerIn: parent
+      anchors.alignWhenCentered: false
+      iconSize: root.isPlaying ? Math.min(Style.bar.iconCanvas, Math.round(Style.bar.iconSize * 4 / 3))
+                               : Style.bar.iconSize
+      opacity: root.iconOpacity
+      scale: button.pressScale
+      playing: root.isPlaying
+      moving: root.isPlaying && root.iconShown
+      color: root.isPlaying ? root.barForeground : Qt.darker(root.barForeground, 1.55)
 
-          Behavior on color {
-            ColorAnimation { duration: Style.duration(160) }
-          }
-        }
+      Behavior on color {
+        ColorAnimation { duration: Style.duration(160) }
       }
     }
     onPressed: function(pressedButton) {
@@ -453,7 +451,7 @@ Panel {
             }
           }
 
-          // Two of the bar's waves wrapped into rings, rippling with the real level.
+          // Two wave rings, rippling with the real output level.
           // Centred on the cover; at full swing it reaches the timeline's
           // right edge.
           WaveRing {
